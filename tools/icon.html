@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!--
+  Source for the game's home-screen icons and favicon (icons/icon-*.png): a short snake of subscriptions
+  on the green phone screen. ?s=SIZE sets the size; ?bg=0 drops the slate background (favicon).
+  To regenerate on Windows (from the game folder), for each size 512, 192, 180 and 32:
+    & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless --disable-gpu --hide-scrollbars `
+      --default-background-color=00000000 --window-size=512,512 --screenshot="$PWD\icons\icon-512.png" `
+      "file:///$($PWD -replace '\','/')/tools/icon.html?s=512"
+  (Add ?bg=0 for icon-32.) Edge may write the PNG a few seconds after it returns.
+-->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script src="../js/data.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const N = +(q.get("s") || 512), bg = q.get("bg") !== "0";
+  const cv = document.getElementById("c"); cv.width = cv.height = N;
+  const x = cv.getContext("2d"); x.imageSmoothingEnabled = false;
+  const S = window.SubSnake;
+  // A 3x3 grid of cells (each 14 units: 1 gap, 12 block, 1 gap) inside a screen with a black frame.
+  const G = bg ? 50 : 44, u = Math.max(1, Math.floor(N / G)), size = 42 * u, off = Math.floor((N - size) / 2);
+  if (bg) { x.fillStyle = "#4C5966"; x.fillRect(0, 0, N, N); }
+  x.fillStyle = "#000"; x.fillRect(off - u, off - u, size + 2 * u, size + 2 * u);
+  x.fillStyle = S.LCD.bg; x.fillRect(off, off, size, size);
+  const cell = (cx, cy) => [off + cx * 14 * u, off + cy * 14 * u];
+  // Body path: head top-left, then right, down, left.
+  const path = [[0, 0, "head"], [1, 0, "you"], [2, 0, 6], [2, 1, 10], [1, 1, 13], [0, 1, 0], [0, 2, 14], [1, 2, null], [2, 2, "snack"]];
+  x.fillStyle = S.LCD.dark;
+  for (let i = 1; i < 6; i++) {
+    const [ax, ay] = cell(path[i - 1][0], path[i - 1][1]), [bx, by] = cell(path[i][0], path[i][1]);
+    x.fillRect(Math.min(ax, bx) + 4 * u, Math.min(ay, by) + 4 * u, Math.abs(ax - bx) + 6 * u, Math.abs(ay - by) + 6 * u);
+  }
+  function block(cx, cy, d) {
+    const [px, py] = cell(cx, cy);
+    x.fillStyle = "#000"; x.fillRect(px + u, py + u, 12 * u, 12 * u);
+    x.fillStyle = d.fill || S.ACCENT[d.color]; x.fillRect(px + 2 * u, py + 2 * u, 10 * u, 10 * u);
+    x.drawImage(S.sprite(d.icon, u), px + 3 * u, py + 3 * u);
+  }
+  path.slice(0, 6).forEach(([cx, cy, k]) => {
+    const [px, py] = cell(cx, cy);
+    if (typeof k === "number") return block(cx, cy, S.SUBS[k]);
+    x.fillStyle = S.LCD.dark; x.fillRect(px + u, py + u, 12 * u, 12 * u);
+    if (k === "head") { x.fillStyle = S.LCD.bg; x.fillRect(px + 3 * u, py + 4 * u, 2 * u, 2 * u); x.fillRect(px + 3 * u, py + 8 * u, 2 * u, 2 * u); }
+  });
+  block(2, 2, { fill: "#22AA3A", icon: "cash" });
+</script></body></html>

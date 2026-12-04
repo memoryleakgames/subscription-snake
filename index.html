@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Subscription Snake · MemoryLeak Games</title>
+  <meta name="description" content="The snake game from your old phone, except every snack is a subscription. Free trials, price updates and a cancel flow you have to survive.">
+  <meta name="theme-color" content="#2B3A1E">
+  <!-- Lets phones add the game to the home screen and open it full screen like an app. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://memoryleakgames.com/subscription-snake/">
+  <meta property="og:title" content="Subscription Snake">
+  <meta property="og:description" content="Every snack is a subscription and every one makes you longer. Cancelling is the hard part.">
+  <meta property="og:image" content="https://memoryleakgames.com/subscription-snake/images/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Subscription Snake: a pixel snake on a green phone screen, its body made of colourful subscription icons.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Subscription Snake">
+  <meta name="twitter:description" content="Every snack is a subscription. Cancelling is the hard part.">
+  <meta name="twitter:image" content="https://memoryleakgames.com/subscription-snake/images/social-card.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="menu">
+  <main class="stage" id="stage">
+    <aside class="hud" id="hud">
+      <div class="hud-item"><span class="label">Score</span><span class="val" id="score">0</span></div>
+      <div class="hud-item" id="bal-item"><span class="label">Balance</span><span class="val" id="balance">$80</span></div>
+      <div class="hud-item"><span class="label">Bill</span><span class="val" id="bill">$0<small>/mo</small></span></div>
+      <div class="hud-item month">
+        <span class="label" id="month">Month 1</span>
+        <span class="bill-bar" title="Next billing day"><span id="bill-fill"></span></span>
+      </div>
+      <div class="hud-buttons">
+        <button type="button" class="icon-btn" id="pause-btn" aria-label="Pause (P)">❚❚</button>
+        <button type="button" class="icon-btn" id="mute-btn" aria-pressed="false" aria-label="Sound on (M)">🔊</button>
+      </div>
+    </aside>
+
+    <div class="board-wrap" id="board-wrap">
+      <canvas id="board" role="img" aria-label="Game board: a snake made of subscriptions on a green phone screen"></canvas>
+      <p class="toast" id="toast" aria-live="polite" hidden></p>
+      <div class="count" id="count" hidden></div>
+    </div>
+  </main>
+
+  <!-- The cancel window -->
+  <section class="cancel" id="cancel" role="dialog" aria-label="Cancel subscription" hidden>
+    <div class="cancel-title"><span>Manage subscription</span>
+      <button type="button" class="cancel-x" aria-label="Never mind (X)">✕</button></div>
+    <div class="cancel-body"></div>
+  </section>
+
+  <!-- Start screen -->
+  <div class="scrim" id="welcome">
+    <section class="dialog" role="dialog" aria-labelledby="welcome-h">
+      <h1 class="dialog-title" id="welcome-h">Subscription Snake</h1>
+      <div class="dialog-text">
+        <p class="lead">The snake game from your old phone, except every snack is a subscription.</p>
+        <ul class="how">
+          <li><b class="touch-only">Swipe</b><b class="key-only">Arrow keys</b> to steer. The edges wrap round.</li>
+          <li>Each subscription makes you longer, adds to your bill and earns loyalty points every month.</li>
+          <li>Bills come out every 20 seconds. Grab the paycheque <span class="chip cash">$</span> after each one.
+            If your card is declined, or you bite yourself, it's over.</li>
+          <li><b class="touch-only">Tap</b><b class="key-only">Click</b> a segment to cancel it. They'll try to talk you out of it.</li>
+        </ul>
+        <p class="keys key-only">Keyboard: <kbd>C</kbd> picks a subscription, <kbd>Enter</kbd> cancels it, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>
+          press the buttons. <kbd>P</kbd> pause, <kbd>M</kbd> sound.</p>
+        <p class="best-line" id="best-line" hidden></p>
+      </div>
+      <div class="dialog-buttons">
+        <button type="button" class="btn primary" id="start-btn">Start free trial ▶</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Pause -->
+  <div class="scrim" id="pause" hidden>
+    <section class="dialog" role="dialog" aria-labelledby="pause-h">
+      <h2 class="dialog-title" id="pause-h">Paused</h2>
+      <div class="dialog-text">
+        <p>Your subscriptions are paused too. Just this once.</p>
+      </div>
+      <div class="dialog-buttons">
+        <button type="button" class="btn primary" id="resume-btn">Resume ▶</button>
+        <button type="button" class="btn" id="restart-btn">Start over</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- End of run -->
+  <div class="scrim" id="report" hidden>
+    <section class="dialog" role="dialog" aria-labelledby="report-h">
+      <h2 class="dialog-title" id="report-h">Card declined</h2>
+      <div class="dialog-text">
+        <p class="lead" id="report-lead"></p>
+        <p class="big-score"><span id="report-score">0</span> <span class="tag" id="report-best" hidden>New best!</span></p>
+        <dl class="facts" id="report-facts"></dl>
+      </div>
+      <div class="dialog-buttons">
+        <button type="button" class="btn primary" id="again-btn">Resubscribe ▶</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/cancel.js"></script>
+  <script src="js/main.js"></script>
+  <script src="https://memoryleakgames.com/brand/arcade-bar.js" data-mode="corner" data-corner="top-left" defer></script>
+  <script src="https://memoryleakgames.com/brand/home-screen-tip.js" defer></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4a791e67596e4e0abd8a92e2fd5c1e85"}'></script>
+</body>
+</html>

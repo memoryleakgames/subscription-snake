@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!--
+  Source for the link-preview picture images/social-card.png (1200x630). It draws the board with the game's own code.
+  To regenerate on Windows (from the game folder):
+    & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless --disable-gpu --hide-scrollbars `
+      --user-data-dir="$env:TEMP\edge-card" --window-size=1200,630 --screenshot="$PWD\images\social-card.png" `
+      "file:///$($PWD -replace '\\','/')/social/card.html"
+  Edge may write the PNG a few seconds after it returns. ?shot at 1200x675 = the home page picture.
+-->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #4C5966; font-family: Rubik, system-ui, sans-serif; }
+  body.shot { height: 675px; }
+  .wrap { display: flex; align-items: center; gap: 40px; height: 100%; padding: 0 48px; box-sizing: border-box; }
+  .text { flex: 0 0 360px; color: #fff; }
+  h1 { margin: 0 0 16px; font-size: 58px; font-weight: 800; line-height: 1.02; }
+  p { margin: 0 0 22px; font-size: 25px; font-weight: 500; line-height: 1.3; color: #EFE7D3; }
+  .tag { display: inline-block; padding: 8px 16px; background: #FFC845; color: #000; border: 3px solid #000; box-shadow: 5px 5px 0 #000; font-weight: 700; font-size: 20px; }
+  .board { border: 3px solid #000; box-shadow: 8px 8px 0 #000; line-height: 0; }
+  canvas { display: block; }
+  .shot .text { display: none; }
+  .shot .wrap { justify-content: center; }
+</style></head>
+<body>
+<div class="wrap">
+  <div class="text">
+    <h1>Subscription Snake</h1>
+    <p>Every snack is a subscription. Cancelling is the hard part.</p>
+    <span class="tag">memoryleakgames.com</span>
+  </div>
+  <div class="board"><canvas id="c"></canvas></div>
+</div>
+<script src="../js/audio.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/game.js"></script>
+<script>
+  const shot = location.search.includes("shot");
+  if (shot) document.body.classList.add("shot");
+  const S = window.SubSnake;
+  const ui = { hud() {}, toast() {}, dying() {}, over() {} };
+  const g = new S.Game(document.getElementById("c"), ui);
+  g.reset(24, 14);
+  // A snake curling round: head, 2 plain segments, then subscriptions.
+  const path = [[15, 4], [14, 4], [13, 4], [12, 4], [11, 4], [10, 4], [9, 4], [8, 4], [8, 5], [8, 6], [8, 7], [9, 7], [10, 7], [11, 7], [12, 7], [13, 7], [14, 7], [14, 8], [14, 9], [13, 9]];
+  g.snake = path.map(([x, y]) => ({ x, y }));
+  g.dir = { x: 1, y: 0 };
+  const picks = [0, 6, 10, 3, 13, 7, 2, 14, 11, 9, 4, 5, 12, 8, 1, 6, 10];
+  g.subs = picks.map((k, i) => ({ def: S.SUBS[k], price: S.SUBS[k].price, trial: i === 3 ? 2 : 0, deal: i === 8 ? 2 : 0 }));
+  g.snack = { x: 19, y: 4, def: S.SUBS[13], price: 15, trial: true };
+  g.cheque = { x: 4, y: 10, ttl: 12 };
+  g.time = 0.1;
+  g.state = "idle";
+  document.fonts.ready.then(() => {
+    g.resize(shot ? 44 : 28, 1);
+    g.render();
+  });
+</script>
+</body></html>
