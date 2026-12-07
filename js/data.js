@@ -37,7 +37,7 @@
     link: { title: "We'll miss you", text: "Think of everything you'd be giving up." },
   };
   S.REASONS = [
-    "I forgot I had this", "My cat cancelled it", "Money is a construct", "I'm moving to the woods",
+    "I forgot I had this", "My cat canceled it", "Money is a construct", "I'm moving to the woods",
     "I thought it was free", "Too many perks", "My horoscope said so", "I have 11 of these",
   ];
 

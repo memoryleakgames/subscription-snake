@@ -127,7 +127,7 @@
       this.stats.cancelled++;
       if (this.selected === sub) this.selected = null;
       if (this.target === sub) this.target = null;
-      if (seg) this.float(seg, "Cancelled!", "#fff");
+      if (seg) this.float(seg, "Canceled!", "#fff");
       this.ui.hud(this);
     }
     takeDeal(sub) {

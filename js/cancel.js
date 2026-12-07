@@ -166,7 +166,7 @@
 
     renderDone() {
       this.body.innerHTML =
-        '<h3 class="c-h done">Your subscription has been cancelled.</h3>' +
+        '<h3 class="c-h done">Your subscription has been canceled.</h3>' +
         '<p class="c-text">You did it. Nobody does it. +25</p>';
     }
   }

@@ -49,7 +49,7 @@
         ["Months survived", r.months],
         ["Most subscriptions at once", r.longest],
         ["Total spent", S.money(r.spent)],
-        ["Cancelled", r.cancelled + (r.deals ? " (and " + r.deals + " “deals”)" : "")],
+        ["Canceled", r.cancelled + (r.deals ? " (and " + r.deals + " “deals”)" : "")],
         ["Best score", fmt(Math.max(best.score, r.score))],
       ];
       $("report-facts").innerHTML = facts.map(([k, v]) => "<dt>" + k + "</dt><dd>" + v + "</dd>").join("");
