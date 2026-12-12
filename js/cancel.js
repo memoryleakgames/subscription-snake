@@ -74,6 +74,20 @@
       return !!b;
     }
 
+    // Controllers (and Q / E) move a highlight along the same buttons, because the D-pad keeps steering.
+    pick(step) {
+      const list = [...this.body.querySelectorAll("[data-key]")];
+      if (!list.length) return;
+      const at = list.findIndex((b) => b.classList.contains("on"));
+      list.forEach((b) => b.classList.remove("on"));
+      list[at < 0 ? (step < 0 ? list.length - 1 : 0) : (at + step + list.length) % list.length].classList.add("on");
+    }
+    pressPicked() {
+      const b = this.sub && this.body.querySelector(".on");
+      if (b) b.click();
+      return !!b;
+    }
+
     update(dt) {
       if (!this.sub) return;
       if (this.step !== "done" && this.game.subs.indexOf(this.sub) < 0) return this.close();
@@ -162,6 +176,7 @@
       }
       this.body.appendChild(row);
       this.keys();
+      if (this.ui.usingPad()) this.pick(1);
     }
 
     renderDone() {

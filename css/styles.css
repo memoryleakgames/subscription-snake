@@ -317,6 +317,17 @@ body.touch .key-only { display: none; }
   .dialog { width: min(560px, calc(100% - 170px)); margin-left: 150px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cancel { animation: none; }
-}
+/* ---------- Controllers, Settings and TV (studio standard) ---------- */
+html.ml-reduce-motion .cancel { animation: none; }
+.cbtn.on, .c-link.on { outline: 4px solid var(--sky); outline-offset: 2px; }
+.c-link.on { color: #000; }
+html.ml-pad .cbtn kbd, html.ml-pad .c-link kbd, html.ml-pad .keys { display: none; }
+/* Menu buttons in even columns, so the D-pad and arrow keys move between them predictably. */
+.dialog-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); }
+.dialog-buttons .btn { padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+/* Large and TV text zoom the HUD, the messages and the windows (--ml-zoom, from js/menus.js; main.js sizes the board
+   around them). TV also keeps 5% clear of every edge. */
+.hud, .toast, .cancel, .dialog { zoom: var(--ml-zoom, 1); }
+html.ml-tv .stage, html.ml-tv .scrim { padding: max(8px, var(--ml-safe)); }
+html.ml-tv .btn { min-height: 48px; }
+html.ml-tv .c-link { font-size: 14px; }

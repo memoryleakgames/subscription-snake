@@ -11,6 +11,7 @@
       this.ctx = null;
       this.master = null;
       this.muted = false;
+      this.level = 1; // the shared Volume setting; 1 is the default
       this.holdTimer = null;
     }
 
@@ -26,7 +27,7 @@
         try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* older browsers */ }
         this.ctx = new AC();
         this.master = this.ctx.createGain();
-        this.master.gain.value = this.muted ? 0 : VOLUME;
+        this.master.gain.value = this.muted ? 0 : VOLUME * this.level;
         this.master.connect(this.ctx.destination);
         const len = this.ctx.sampleRate;
         this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
@@ -44,7 +45,11 @@
 
     setMuted(m) {
       this.muted = m;
-      if (this.master) this.master.gain.setTargetAtTime(m ? 0 : VOLUME, this.ctx.currentTime, 0.01);
+      if (this.master) this.master.gain.setTargetAtTime(m ? 0 : VOLUME * this.level, this.ctx.currentTime, 0.01);
+    }
+    setVolume(v) { // 0 to 1; the default 0.8 plays as designed
+      this.level = v / 0.8;
+      this.setMuted(this.muted);
     }
 
     get ready() {
