@@ -1,4 +1,5 @@
-/* MemoryLeak Games shared dialogs, version 1 (Dec 12, 2026). Goes with js/input.js; the same file in every game.
+/* MemoryLeak Games shared dialogs, version 2 (Dec 12, 2026). Goes with js/input.js; the same file in every game.
+ * v2: up and down scroll a long How to play dialog (it has only one button to focus).
  * Adds the studio-standard How to play and Settings dialogs, the TV tip, the Full screen button, and the glue
  * between the input helper and a game's own screens. Classic script, no dependencies except input.js.
  *
@@ -181,6 +182,7 @@
       var was = lastMenu, m = sync();
       input.update();
       root.classList.toggle("ml-pad", input.device() === "pad");
+      if (helpDlg.open) helpDlg.body.scrollTop += input.move().y * 9;
       if (ML.input.tvHint()) tip("Playing on a TV? Settings has a TV text size.");
       if (io.hit("help")) { if (helpDlg.open) helpDlg.close(); else if (!top()) help(); return; }
       // Not on the frame a menu closes, so the press that closed it doesn't also act in the game.
