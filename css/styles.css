@@ -331,3 +331,9 @@ html.ml-pad .cbtn kbd, html.ml-pad .c-link kbd, html.ml-pad .keys { display: non
 html.ml-tv .stage, html.ml-tv .scrim { padding: max(8px, var(--ml-safe)); }
 html.ml-tv .btn { min-height: 48px; }
 html.ml-tv .c-link { font-size: 14px; }
+/* End of run, three buttons: play again across the top, or all in one row when the screen is short. */
+#again-btn { grid-column: 1 / -1; }
+@media (max-height: 420px) and (min-width: 600px) {
+  #report .dialog-buttons { grid-template-columns: 1.3fr 1fr 1fr; }
+  #again-btn { grid-column: auto; }
+}

@@ -21,6 +21,7 @@ Classic scripts sharing `window.SubSnake`; load order audio, data, game, cancel,
 - `js/input.js` (copy of `site/brand/input.js`) and `js/menus.js` (shared How to play and Settings dialogs): the same
   files in every game, so never edit them here alone. They own Esc, P, M, H, menus, focus, pausing on blur and
   controllers.
+- `js/share.js` (copy of `site/brand/share.js`): the end-of-run "Share score" button. Same file in every game that has it.
 - `tools/icon.html` → `icons/`, `social/card.html` → `images/social-card.png` (render with headless Edge; see each
   file's header; use a fresh `--user-data-dir`, Edge may write the PNG a few seconds after it returns).
   `social/card.html?shot` at 1200x675 = the home page picture.

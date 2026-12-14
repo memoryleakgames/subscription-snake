@@ -54,6 +54,7 @@
         ["Best score", fmt(Math.max(best.score, r.score))],
       ];
       $("report-facts").innerHTML = facts.map(([k, v]) => "<dt>" + k + "</dt><dd>" + v + "</dd>").join("");
+      lastRun = r;
       mode = "over";
       show("report");
     },
@@ -78,6 +79,15 @@
   }
 
   // ---------- Screens ----------
+  // The last finished run, for the Share button.
+  let lastRun = null;
+  window.MLShare($("share-btn"), () => {
+    const months = lastRun.months ? lastRun.months + (lastRun.months === 1 ? " month" : " months") : "less than a month";
+    return "I lasted " + months + " in Subscription Snake before " +
+      (lastRun.reason === "declined" ? "my card was declined." : "I got tangled up in my own subscriptions.") +
+      " Score: " + fmt(lastRun.score) + "\nhttps://memoryleakgames.com/subscription-snake/";
+  });
+
   const SCREENS = ["welcome", "pause", "report"];
   function show(id) {
     SCREENS.forEach((s) => ($(s).hidden = s !== id));
